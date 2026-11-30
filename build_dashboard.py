@@ -41,22 +41,37 @@ def fmt_kst(iso):
         return iso
 
 
-def stat_card(label, value, note=""):
+def once_note(info, whole_period=False):
+    """한 번만 관측된 최저값에 붙이는 안내. info 가 None 이면 빈 문자열.
+
+    확인 횟수는 항상 저장된 전체 기간에서 셉니다. 30일/90일 최저에 붙일 때(whole_period)는 그 사실을 횟수 옆에 적습니다.
+    """
+    if info is None:
+        return ""
+    scope = "(전체 수집 기간 기준)" if whole_period else ""
+    if not info["others"]:
+        text = f"⚠ 한 번만 관측 · 같은 일정의 다른 확인 없음{scope}"
+    else:
+        text = f"⚠ 한 번만 관측 · 같은 일정의 다른 확인 {info['others']}번{scope}은 모두 {won(info['next_low'])} 이상"
+    return f'<div class="once">{esc(text)}</div>'
+
+
+def stat_card(label, value, note="", extra=""):
     return (f'<div class="card"><div class="label">{esc(label)}</div>'
             f'<div class="value">{esc(value)}</div>'
-            f'<div class="note">{esc(note)}</div></div>')
+            f'<div class="note">{esc(note)}</div>{extra}</div>')
 
 
-def window_cards(w: stats.WindowStats, min_days):
+def window_cards(w: stats.WindowStats, min_days, once=""):
     """최근 30일/90일 카드 두 장(평균, 최저). 데이터 부족이면 값 대신 문구."""
     if w.days == 0:
         return stat_card(f"{w.label} 평균", "데이터 없음") + stat_card(f"{w.label} 최저", "데이터 없음")
     if not w.enough:
         note = f"{w.days}일치 (최소 {min_days}일 필요)"
         return (stat_card(f"{w.label} 평균", "데이터 부족", f"참고 {w.avg:,.0f}원 · {note}")
-                + stat_card(f"{w.label} 최저", "데이터 부족", f"참고 {won(w.low)} · {note}"))
+                + stat_card(f"{w.label} 최저", "데이터 부족", f"참고 {won(w.low)} · {note}", once))
     return (stat_card(f"{w.label} 평균", f"{w.avg:,.0f}원", f"{w.days}일치")
-            + stat_card(f"{w.label} 최저", won(w.low), f"최고 {won(w.high)}"))
+            + stat_card(f"{w.label} 최저", won(w.low), f"최고 {won(w.high)}", once))
 
 
 def trip_row(rank, t):
@@ -106,17 +121,28 @@ def low_source_note(rp):
     return f"{o['day']} {o['source']} 관측 · {o['dep'][5:]}→{o['ret'][5:]} {o['nights']}박{now}"
 
 
+# 판정 설명에 [이상값] 이 보일 때 함께 적는 안내. 판정 엔진의 입력은 바꾸지 않았다는 사실을 그대로 알립니다.
+FLAGGED_VERDICT_NOTE = ("※ [이상값] 표시 가격은 의심되는 값이라 위의 최저가 카드와 그래프에서는 뺐습니다. "
+                        "하지만 기존 판정 엔진은 지금도 그 가격을 비교에 사용합니다. "
+                        "표시가 붙은 비교는 정상 가격과의 차이로 보지 마세요. "
+                        "표시가 없는 평균 비교에도 이 가격이 섞여 있을 수 있습니다.")
+
+
 def verdict_block(rp):
     """판정 결과(rp.verdict)를 근거와 함께 보여줍니다. 상단 상태 문구와 같은 결과 하나를 씁니다."""
     v, t = rp.verdict, rp.verdict_trip
     if v is None or t is None:
         return ""
     cls, title = LABEL_STYLE.get(v.label, ("normal", v.label))
-    reasons = "".join(f"<li>{esc(mark_flagged(r, rp))}</li>" for r in v.reasons)
+    detail = mark_flagged(v.detail, rp)
+    marked = [mark_flagged(r, rp) for r in v.reasons]
+    reasons = "".join(f"<li>{esc(r)}</li>" for r in marked)
+    note = (f'<div class="caution">{esc(FLAGGED_VERDICT_NOTE)}</div>'
+            if any("[이상값]" in text for text in (detail, *marked)) else "")
     return (f'<div class="verdict {cls}">'
             f'<div class="vhead">{esc(title)} <span class="muted">'
-            f'{esc(t.period_label)} · {t.nights}박 · {won(t.price)} · {esc(mark_flagged(v.detail, rp))}</span></div>'
-            f'<ul class="vreasons">{reasons}</ul></div>')
+            f'{esc(t.period_label)} · {t.nights}박 · {won(t.price)} · {esc(detail)}</span></div>'
+            f'<ul class="vreasons">{reasons}</ul>{note}</div>')
 
 
 def month_sources(hist, ym):
@@ -197,6 +223,8 @@ def render(rp, hist, generated_at, ended=False):
   .card .label {{ font-size:.85rem; color:var(--muted); }}
   .card .value {{ font-size:1.45rem; font-weight:700; margin-top:2px; }}
   .card .note {{ font-size:.8rem; color:var(--muted); min-height:1.2em; }}
+  .once {{ font-size:.8rem; font-weight:600; color:#92400e; }}
+  @media (prefers-color-scheme: dark) {{ .once {{ color:#fbbf24; }} }}
   .card.hero .value {{ color:var(--accent); font-size:1.8rem; }}
   table {{ width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }}
   th, td {{ padding:9px 10px; text-align:left; border-bottom:1px solid var(--line); font-size:.95rem; }}
@@ -241,9 +269,9 @@ def render(rp, hist, generated_at, ended=False):
 
   <div class="grid">
     {stat_card("마지막 수집 때 최저가", won(rp.current_min), "마지막 수집분 중 최저 · 지금 가격과 다를 수 있음").replace('class="card"', 'class="card hero"')}
-    {stat_card("수집 이후 관측 최저가", won(rp.s_all.low), low_source_note(rp))}
-    {window_cards(rp.s30, config.MIN_DAYS_FOR_STATS)}
-    {window_cards(rp.s90, config.MIN_DAYS_FOR_STATS)}
+    {stat_card("수집 이후 관측 최저가", won(rp.s_all.low), low_source_note(rp), once_note(rp.once.get("all")))}
+    {window_cards(rp.s30, config.MIN_DAYS_FOR_STATS, once_note(rp.once.get("30"), whole_period=True))}
+    {window_cards(rp.s90, config.MIN_DAYS_FOR_STATS, once_note(rp.once.get("90"), whole_period=True))}
   </div>
   <p class="muted">가격 변화: {change_html}</p>
 
@@ -302,9 +330,9 @@ def route_card(route, rp, ended=False):
             f'마지막 수집 {esc(fmt_kst(rp.latest_collected_at))}</div>'
             f'<dl class="rstats">'
             f'<dt>마지막 수집 때 최저가</dt><dd class="big">{won(rp.current_min)}</dd>'
-            f'<dt>최근 30일 최저</dt><dd>{esc(low30)}</dd>'
+            f'<dt>최근 30일 최저</dt><dd>{esc(low30)}{once_note(rp.once.get("30"), whole_period=True) if s30.enough else ""}</dd>'
             f'<dt>최근 30일 평균</dt><dd>{esc(avg30)}</dd>'
-            f'<dt>수집 이후 관측 최저</dt><dd>{won(rp.s_all.low)} <span class="muted">({esc(low_source_note(rp))})</span></dd>'
+            f'<dt>수집 이후 관측 최저</dt><dd>{won(rp.s_all.low)} <span class="muted">({esc(low_source_note(rp))})</span>{once_note(rp.once.get("all"))}</dd>'
             f'</dl><div class="status-line">기존 판정(검증 전): {esc(mark_flagged(rp.status, rp))}'
             f'{" · 비교 기록에 이상값 포함 가능" if rp.flagged else ""}</div></a>')
 
@@ -335,6 +363,8 @@ def render_home(items, generated_at, today=None):
   .rstats dt {{ color:var(--muted); font-size:.85rem; }} .rstats dd {{ margin:0; font-weight:600; }}
   .rstats dd.big {{ color:var(--accent); font-size:1.3rem; }}
   .status-line {{ font-size:.85rem; }}
+  .once {{ font-size:.8rem; font-weight:600; color:#92400e; }}
+  @media (prefers-color-scheme: dark) {{ .once {{ color:#fbbf24; }} }}
   footer {{ margin-top:32px; font-size:.85rem; color:var(--muted); border-top:1px solid var(--line); padding-top:12px; }}
 {LINK_CSS}
 </style>

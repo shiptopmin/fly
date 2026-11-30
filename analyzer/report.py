@@ -47,6 +47,7 @@ class Report:
     verdict_trip: object = None       # 판정한 현재 관측 (이번 수집의 최저 조합)
     flagged: list = field(default_factory=list)        # 이 달 출발의 이상값 표시 행 (화면 계산에서 제외, 판정 입력에는 남음)
     flagged_prices: set = field(default_factory=set)   # 그 가격 중 정상 관측에는 없는 값 (판정 문장에 표시를 붙일 때 사용)
+    once: dict = field(default_factory=dict)           # 화면의 최저값 중 한 번만 관측된 것 {"all"|"30"|"90": 설명 또는 None}
 
     @property
     def first_day(self) -> date:
@@ -55,6 +56,20 @@ class Report:
     @property
     def days_collected(self) -> int:
         return len(self.series)
+
+
+SEEN_AGAIN_PCT = 5      # 같은 일정의 다른 수집에서 '최저값 + 5%' 이내가 다시 보이면 한 번뿐인 값으로 보지 않음
+
+
+def seen_once(rows, obs):
+    """최저 관측 obs 가 같은 일정에서 한 번만 보인 값이면 {others, next_low}, 아니면 None. 가격 계산에는 쓰지 않습니다."""
+    if obs is None:
+        return None
+    others = [int(r["price"]) for r in rows if (r["departure_date"], r["return_date"]) == (obs["dep"], obs["ret"])
+              and r["collected_at"] != obs["collected_at"]]
+    if any(p * 100 <= obs["price"] * (100 + SEEN_AGAIN_PCT) for p in others):
+        return None
+    return {"others": len(others), "next_low": min(others) if others else None}
 
 
 def scope_filter(route, cfg):
@@ -151,6 +166,8 @@ def build_report(route, cfg, sources=None) -> Report | None:
         hist=shown,
         flagged=flagged,
         flagged_prices=flagged_prices,
+        once={"all": seen_once(shown.rows, obs_all), "30": seen_once(shown.rows, obs_30),
+              "90": seen_once(shown.rows, obs_90)},
         observed_low_info=obs_all,
         observed_low_is_current=bool(obs_all and obs_all["collected_at"] == latest),
         verdict=verdict,

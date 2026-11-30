@@ -1,6 +1,7 @@
 """첫 화면: 데이터 정리(analyzer/offers.py)와 선별 규칙(dashboard_home/view.js). 사이트 접속 없음."""
 import contextlib
 import csv
+import glob
 import io
 import json
 import os
@@ -15,7 +16,7 @@ from urllib.parse import quote
 import build_dashboard
 import build_home
 import config
-from analyzer import offers, report
+from analyzer import offers, outliers, report
 from collectors.google_flights import GoogleFlightsCollector
 from routes import load_routes
 
@@ -85,6 +86,38 @@ class DataTests(unittest.TestCase):
 
     def offer(self, data, dest, dep, ret):
         return [o for o in data["offers"] if (o["d"], o["dep"], o["ret"]) == (dest, dep, ret)]
+
+    def test_a_line_with_dates_marks_only_that_row_of_the_collection(self):
+        run = "2026-11-10T18:35:29+09:00"
+        rows = [row(run, "FUK", "2026-12-08", "2026-12-10", 144734), row(run, "FUK", "2026-12-08", "2026-12-11", 285100)]
+        with open(config.OUTLIERS_FILE, "w", encoding="utf-8", newline="") as f:
+            f.write("collected_at,origin,destination,reason,marked_on,departure_date,return_date\n"
+                    f"{run},ICN,FUK,test,2026-11-27,2026-12-08,2026-12-10\n")
+        marked = outliers.load(config)
+        self.assertEqual([outliers.is_flagged(dict(zip(HEAD, r)), marked) for r in rows], [True, False])
+
+    def test_every_line_of_the_real_outlier_list_matches_a_stored_row(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        keys = set()
+        for path in glob.glob(os.path.join(root, "data", "**", "*.csv"), recursive=True):
+            with open(path, encoding="utf-8-sig", newline="") as f:
+                for r in csv.DictReader(f):
+                    if "price" in r:
+                        run = (r["origin"], r["destination"], r["collected_at"])
+                        keys |= {(*run, "", ""), (*run, r["departure_date"], r["return_date"])}
+        with open(os.path.join(root, "data", "outliers.csv"), encoding="utf-8-sig", newline="") as f:
+            lines = list(csv.DictReader(f))
+        for r in lines:
+            key = (r["origin"], r["destination"], r["collected_at"], r.get("departure_date") or "", r.get("return_date") or "")
+            self.assertIn(key, keys)
+
+    def test_a_low_seen_only_once_is_recognised(self):
+        obs = {"price": 200000, "dep": "2026-12-02", "ret": "2026-12-03", "collected_at": "t1"}
+        mk = lambda t, p, ret="2026-12-03": {"departure_date": "2026-12-02", "return_date": ret, "collected_at": t, "price": str(p)}
+        self.assertEqual(report.seen_once([mk("t1", 200000), mk("t2", 240000), mk("t3", 200000, "2026-12-04")], obs),
+                         {"others": 1, "next_low": 240000})
+        self.assertIsNone(report.seen_once([mk("t1", 200000), mk("t2", 210000)], obs))        # +5% 이내가 다시 보임
+        self.assertEqual(report.seen_once([mk("t1", 200000)], obs), {"others": 0, "next_low": None})
 
     def test_latest_observation_wins_across_sources_and_previous_is_an_earlier_day(self):
         self.write("history/ICN-KIX-2026-12.csv", [
@@ -202,6 +235,27 @@ class BuildDashboardTests(unittest.TestCase):
             around = page[max(0, hit.start() - 120):hit.end() + 12]
             self.assertTrue("[이상값]" in around or "이상값으로 표시" in around, around)
         self.assertIn("비교 기록에 이상값 포함 가능", self.read("history.html"))
+        self.assertIn("[이상값]", page)
+        self.assertIn(build_dashboard.FLAGGED_VERDICT_NOTE, page)   # 판정 엔진은 그 값을 계속 쓴다는 설명
+        os.remove(config.OUTLIERS_FILE)
+        self.build()                                                # 표시가 없으면 설명도 없음
+        self.assertNotIn(build_dashboard.FLAGGED_VERDICT_NOTE, self.read("routes", os.path.basename(route.page_file)))
+
+    def test_once_only_note_says_the_count_covers_the_whole_period_on_window_cards(self):
+        info = {"others": 19, "next_low": 240100}
+        self.assertIn("다른 확인 19번(전체 수집 기간 기준)은 모두 240,100원 이상",
+                      build_dashboard.once_note(info, whole_period=True))
+        self.assertNotIn("전체 수집 기간 기준", build_dashboard.once_note(info))
+        self.assertIn("다른 확인 없음(전체 수집 기간 기준)",
+                      build_dashboard.once_note({"others": 0, "next_low": None}, whole_period=True))
+        self.assertEqual(build_dashboard.once_note(None, whole_period=True), "")
+        self.build()                                                # 행이 하나뿐인 노선: 모든 최저가 한 번만 관측
+        page = self.read("routes", f"ICN-KIX-{self.month}.html")
+        windows = re.findall(r'<div class="label">최근 \d+일 최저</div>.*?<div class="once">([^<]+)</div>', page)
+        self.assertEqual(len(windows), 2, page[:200])
+        self.assertTrue(all("전체 수집 기간 기준" in w for w in windows), windows)
+        whole = re.search(r'수집 이후 관측 최저가</div>.*?<div class="once">([^<]+)</div>', page).group(1)
+        self.assertNotIn("전체 수집 기간 기준", whole)
 
     def setUp(self):
         self.saved = {k: getattr(config, k) for k in self.KEYS}
