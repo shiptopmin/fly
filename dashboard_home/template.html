@@ -6,9 +6,11 @@
 <title>항공권 발견</title>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--text:#17202a;--muted:#66717f;--line:#e2e6eb;--accent:#1a6fd4;--on-accent:#fff;
-      --fresh:#1f9d55;--recent:#d99a00;--old:#9aa4b0;--none:#e3e7ec;--warn-bg:#fff6dd;--warn-line:#f0d98a}
+      --fresh:#1f9d55;--recent:#d99a00;--old:#9aa4b0;--none:#e3e7ec;--warn-bg:#fff6dd;--warn-line:#f0d98a;
+      --focus:#b45309;--tint:rgba(26,111,212,.10);--hover-filter:brightness(.88)}
 @media (prefers-color-scheme:dark){:root{--bg:#0f141a;--card:#18202a;--text:#e8edf2;--muted:#9aa7b4;--line:#2a3542;
-      --accent:#4b98f0;--on-accent:#0b121a;--fresh:#37c275;--recent:#f0b429;--old:#6d7885;--none:#2b3541;--warn-bg:#2d2713;--warn-line:#5c4e1c}}
+      --accent:#4b98f0;--on-accent:#0b121a;--fresh:#37c275;--recent:#f0b429;--old:#6d7885;--none:#2b3541;--warn-bg:#2d2713;--warn-line:#5c4e1c;
+      --focus:#fbbf24;--tint:rgba(75,152,240,.16);--hover-filter:brightness(1.15)}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Malgun Gothic",sans-serif}
 main{max-width:1080px;margin:0 auto;padding:16px}
@@ -41,6 +43,12 @@ h3{font-size:15px;margin:16px 0 8px}
 a.more{color:var(--accent);font-weight:600;font-size:13px;margin-top:4px}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .links a{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;color:var(--accent);text-decoration:none}
+a{text-underline-offset:3px}
+a.more:hover{text-decoration-thickness:3px}
+.btn:hover{filter:var(--hover-filter);text-decoration:underline}
+.btn.ghost:hover{filter:none;background:var(--tint)}
+.links a:hover{border-color:var(--accent);background:var(--tint);text-decoration:underline}
+a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .status{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .row{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;padding:12px 14px;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
@@ -103,7 +111,7 @@ footer{margin:28px 0 8px}
   <footer class="muted">
     <p><b>기존 판정</b>은 검증 전인 기존 판정 엔진의 결과입니다. 비교에 쓰는 30일 평균에 수집이 불완전했던 날이 섞일 수 있어
       확정된 특가가 아니며, 추천 선정과 순서에는 쓰지 않습니다.
-      또 비교 기록에 수집 이상값(예: 11/10 저녁 오사카)이 포함될 수 있습니다.</p>
+      또 비교 기록에 이상값으로 의심되는 낮은 값(예: 11/10 저녁 오사카·후쿠오카)이 포함될 수 있습니다.</p>
     <p>목적지의 3일 이내 가격 중간값의 60%보다 낮은데 직전 확인에 비슷한 값이 없던 가격은 따로 빼 두고 아래 "제외한 가격"에 보여 줍니다.
       이 장치가 모든 수집 오류를 걸러내지는 못하며, 진짜 특가가 빠질 수도 있습니다.</p>
     <p>"오늘 출발" 일정은 추천과 최저가에서 제외합니다. 데이터 출처: Google Flights. 확인하지 않은 가격은 표시하지 않습니다.</p>

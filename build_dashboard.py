@@ -70,6 +70,15 @@ LABEL_STYLE = {"DEAL": ("deal", "🟢 좋은 가격 (검증 전)"), "WATCH": ("w
                "NORMAL": ("normal", "⚪ 보통 (검증 전)"), "HOLD": ("hold", "⚫ 판단 보류")}
 
 
+# 이전 첫 화면과 상세 화면의 링크 모양. 밝은/어두운 배경 모두에서 읽히는 색을 쓰고,
+# 마우스를 올린 상태(밑줄이 굵어짐)와 키보드로 선택한 상태(주황 테두리)를 다르게 보여 줍니다.
+LINK_CSS = """  :root { --focus:#b45309; }
+  @media (prefers-color-scheme: dark) { :root { --focus:#fbbf24; } }
+  a { color:var(--accent); text-underline-offset:3px; }
+  a:hover { text-decoration-thickness:3px; }
+  a:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }"""
+
+
 def mark_flagged(text, rp):
     """판정 문장에 나오는 이상값 표시 가격에 [이상값] 을 붙입니다. 판정 자체는 바꾸지 않습니다."""
     for price in sorted(rp.flagged_prices):
@@ -217,6 +226,7 @@ def render(rp, hist, generated_at, ended=False):
   .chart-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:10px; margin-top:8px; }}
   .chart-cell {{ background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; }}
   .chart-title {{ font-size:.85rem; font-weight:600; color:var(--muted); }}
+{LINK_CSS}
 </style>
 </head>
 <body>
@@ -319,13 +329,14 @@ def render_home(items, generated_at, today=None):
   .muted {{ color:var(--muted); font-size:.9rem; }}
   .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }}
   .rcard {{ display:block; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; color:inherit; text-decoration:none; }}
-  .rcard:hover {{ border-color:var(--accent); }}
+  .rcard:hover {{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }}
   .rtitle {{ font-size:1.2rem; font-weight:700; }}
   .rstats {{ display:grid; grid-template-columns:max-content 1fr; gap:2px 12px; margin:10px 0 6px; }}
   .rstats dt {{ color:var(--muted); font-size:.85rem; }} .rstats dd {{ margin:0; font-weight:600; }}
   .rstats dd.big {{ color:var(--accent); font-size:1.3rem; }}
   .status-line {{ font-size:.85rem; }}
   footer {{ margin-top:32px; font-size:.85rem; color:var(--muted); border-top:1px solid var(--line); padding-top:12px; }}
+{LINK_CSS}
 </style>
 </head>
 <body>

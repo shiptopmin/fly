@@ -252,6 +252,16 @@ class BuildDashboardTests(unittest.TestCase):
         self.assertIn("검증 전", detail)
         self.assertIn('href="../index.html"', detail)
 
+    def test_every_page_styles_links_with_readable_color_hover_and_keyboard_focus(self):
+        self.build()
+        for name in (("index.html",), ("history.html",), ("routes", f"ICN-KIX-{self.month}.html")):
+            style = re.search(r"<style>(.*?)</style>", self.read(*name), re.S).group(1)
+            self.assertRegex(style, r"a:focus-visible\s*\{\s*outline:3px solid var\(--focus\)", name)
+            self.assertRegex(style, r":hover\s*\{", name)
+            self.assertEqual(style.count("--focus:"), 2, name)       # 밝은 배경, 어두운 배경
+        for name in (("history.html",), ("routes", f"ICN-KIX-{self.month}.html")):
+            self.assertRegex(self.read(*name), r"\n\s*a \{ color:var\(--accent\)", name)   # 브라우저 기본 진파랑 대신
+
     def test_a_failure_in_the_new_home_never_fails_the_build(self):
         original = build_home.render
         build_home.render = lambda data: 1 / 0
