@@ -20,6 +20,8 @@
   .card .label { font-size:.85rem; color:var(--muted); }
   .card .value { font-size:1.45rem; font-weight:700; margin-top:2px; }
   .card .note { font-size:.8rem; color:var(--muted); min-height:1.2em; }
+  .once { font-size:.8rem; font-weight:600; color:#92400e; }
+  @media (prefers-color-scheme: dark) { .once { color:#fbbf24; } }
   .card.hero .value { color:var(--accent); font-size:1.8rem; }
   table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
   th, td { padding:9px 10px; text-align:left; border-bottom:1px solid var(--line); font-size:.95rem; }
@@ -68,9 +70,9 @@
 
   <div class="grid">
     <div class="card hero"><div class="label">마지막 수집 때 최저가</div><div class="value">505,617원</div><div class="note">마지막 수집분 중 최저 · 지금 가격과 다를 수 있음</div></div>
-    <div class="card"><div class="label">수집 이후 관측 최저가</div><div class="value">205,400원</div><div class="note">2026-10-01 confirm 관측 · 11-17→11-19 2박</div></div>
+    <div class="card"><div class="label">수집 이후 관측 최저가</div><div class="value">205,400원</div><div class="note">2026-10-01 confirm 관측 · 11-17→11-19 2박</div><div class="once">⚠ 한 번만 관측 · 같은 일정의 다른 확인 35번은 모두 231,652원 이상</div></div>
     <div class="card"><div class="label">최근 30일 평균</div><div class="value">289,824원</div><div class="note">25일치</div></div><div class="card"><div class="label">최근 30일 최저</div><div class="value">240,060원</div><div class="note">최고 505,617원</div></div>
-    <div class="card"><div class="label">최근 90일 평균</div><div class="value">268,395원</div><div class="note">44일치</div></div><div class="card"><div class="label">최근 90일 최저</div><div class="value">205,400원</div><div class="note">최고 505,617원</div></div>
+    <div class="card"><div class="label">최근 90일 평균</div><div class="value">268,395원</div><div class="note">44일치</div></div><div class="card"><div class="label">최근 90일 최저</div><div class="value">205,400원</div><div class="note">최고 505,617원</div><div class="once">⚠ 한 번만 관측 · 같은 일정의 다른 확인 35번(전체 수집 기간 기준)은 모두 231,652원 이상</div></div>
   </div>
   <p class="muted">가격 변화: 2026-11-27 447,879원 → 2026-11-29 505,617원 <span class='up'>(+57,738원, +12.9%)</span></p>
 
@@ -99,7 +101,7 @@
       <dt>데이터 출처</dt><dd>Google Flights 날짜 표(Date Grid) · 출발일/귀국일 조합의 왕복 최저 총액 (성인 1명, 필수 세금·수수료 포함)</dd>
       <dt>데이터 수집 건수</dt><dd>최신 수집분 1건 (분석 조합 1개) · 누적 5190행 · 수집일 44일</dd>
       <dt>마지막 수집 시간</dt><dd>2026-11-29 16:17 KST</dd>
-      <dt>페이지 생성 시간</dt><dd>2026-11-30 12:22 KST</dd>
+      <dt>페이지 생성 시간</dt><dd>2026-11-30 14:06 KST</dd>
       <dt>안내</dt><dd>"수집 이후 최저가"는 이 시스템이 수집을 시작한 이후의 범위에서만 최저입니다. 수집되지 않은 날짜/기간의 가격은 추정하지 않습니다.</dd>
     </dl>
   </footer>
