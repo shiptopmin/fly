@@ -10,6 +10,9 @@ venv/
 # Playwright 디버그 산출물
 debug_screenshots/
 
+# Tracker 실패 화면 캡처 - 커밋하지 않고 Actions 보관(1일, 수동 실행에서 켠 때만)으로만 올림
+diag_shots/
+
 # 동적 검색(search.py) 결과 - 로컬 전용. 트래커 이력(data/flights_raw.csv)과 섞이지 않도록 커밋하지 않음
 data/searches/
 

@@ -21,6 +21,7 @@ from datetime import datetime, timedelta, timezone
 
 import config
 import storage
+import tracker_diag
 from collectors.google_flights import GoogleFlightsCollector
 from routes import load_routes
 from search_conditions import SearchQuery
@@ -60,29 +61,46 @@ def collect_route(collector, route, headless, log):
                 "semantics_mismatches": 0, "price_mismatches": 0,
                 "history_file": route.history_file, "skipped": "남은 출발일 없음",
                 "total_rows_in_csv": storage.count_rows(route.history_file)}, True
-    result = collector.collect(
-        origin=route.origin,
-        destination=route.destination,
-        year=route.year,
-        month=route.month,
-        min_nights=route.min_nights,
-        max_nights=route.max_nights,
-        allow_next_month_return=config.ALLOW_NEXT_MONTH_RETURN,
-        headless=headless,
-    )
+    # 중간 저장: 수집기가 검색 한 번을 끝낼 때마다 새로 확인된 가격을 바로 CSV 에 추가합니다.
+    # 도중에 중단돼도 끝난 검색의 가격은 남습니다. 같은 키는 storage 가 건너뛰므로 중복 저장되지 않습니다.
+    saved_keys, totals = set(), {"added": 0, "skipped": 0}
+
+    def save_now(records):
+        a, s = storage.append_records(route.history_file, records, route.origin, route.destination)
+        totals["added"] += a
+        totals["skipped"] += s
+        saved_keys.update((r.departure_date, r.return_date) for r in records)
+
+    collector.sink = save_now
+    try:
+        result = collector.collect(
+            origin=route.origin,
+            destination=route.destination,
+            year=route.year,
+            month=route.month,
+            min_nights=route.min_nights,
+            max_nights=route.max_nights,
+            allow_next_month_return=config.ALLOW_NEXT_MONTH_RETURN,
+            headless=headless,
+        )
+    finally:
+        collector.sink = None
     finished = datetime.now(KST).replace(microsecond=0)
     log.debug("Records collected: %d", len(result.records))
     if result.missing_pairs:
         log.debug("Missing pairs: %s", ", ".join(
             f"{d.month}/{d.day}->{r.month}/{r.day}" for d, r in result.missing_pairs))
 
-    added = skipped = 0
     if result.records:
-        added, skipped = storage.append_records(
-            route.history_file, result.records, route.origin, route.destination)
-        log.debug("Saved file: %s (added=%d, duplicates skipped=%d)", route.history_file, added, skipped)
+        # 중간 저장으로 아직 넘기지 못한 것(저장 실패, 중간 저장을 하지 않는 수집기)만 여기서 저장합니다.
+        rest = [r for r in result.records if (r.departure_date, r.return_date) not in saved_keys]
+        if rest:
+            save_now(rest)
+        log.debug("Saved file: %s (added=%d, duplicates skipped=%d)", route.history_file,
+                  totals["added"], totals["skipped"])
     else:
         log.warning("No records collected for %s - nothing saved", route.label)
+    added, skipped = totals["added"], totals["skipped"]
 
     # 가격 의미 검증 기록 누적 (진단용). 수집된 가격은 손대지 않습니다.
     env = "actions" if os.environ.get("GITHUB_ACTIONS") == "true" else "local"
@@ -165,23 +183,34 @@ def main():
     run_started = datetime.now(KST).replace(microsecond=0)
     summaries = []
     all_ok = True
+    recorder = tracker_diag.Recorder(config, run_started.isoformat(), tracker_diag.shots_enabled()) if config.TRACKER_FAILURE_CAPTURE else None
+    collector.observer = recorder
+
+    def save_run(completed):
+        storage.save_last_run(config.LAST_RUN_FILE, {
+            "source": config.SOURCE,
+            "run_started_at": run_started.isoformat(),
+            "run_finished_at": datetime.now(KST).replace(microsecond=0).isoformat(),
+            "headless": headless,
+            "completed": completed,   # 모든 노선의 수집이 끝났는지. false 면 마지막 노선이 일부만 저장됐을 수 있음
+            "routes": summaries,
+        })
+
+    save_run(completed=False)   # 시작하자마자 기록: 도중에 중단돼도 어제 요약이 오늘 것처럼 남지 않도록
     for i, route in enumerate(routes):
         if i > 0:
             time.sleep(config.PAGE_LOAD_DELAY_SEC)  # 노선 사이에도 잠깐 대기
+        if recorder is not None:
+            recorder.route = route.slug
         summary, ok = collect_route(collector, route, headless, log)
         summaries.append(summary)
         all_ok = all_ok and ok
         if summary["blocked"]:
             log.error("Blocked while collecting %s - stopping remaining routes", route.label)
             break
+        save_run(completed=False)   # 노선마다 저장: 시간 제한 등으로 끊겨도 끝난 노선의 요약은 남음
 
-    storage.save_last_run(config.LAST_RUN_FILE, {
-        "source": config.SOURCE,
-        "run_started_at": run_started.isoformat(),
-        "run_finished_at": datetime.now(KST).replace(microsecond=0).isoformat(),
-        "headless": headless,
-        "routes": summaries,
-    })
+    save_run(completed=len(summaries) == len(routes) and not any(s["blocked"] for s in summaries))
     print(f"\n총 {len(summaries)}/{len(routes)}개 노선 처리, "
           f"성공 {sum(1 for s in summaries if (s['records_collected'] and not s['blocked']) or s.get('skipped'))}개")
     return 0 if all_ok and len(summaries) == len(routes) else 1

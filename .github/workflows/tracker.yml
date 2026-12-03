@@ -20,6 +20,11 @@ on:
   schedule:
     - cron: "10 0 * * *"      # 매일 00:10 UTC = 09:10 KST
   workflow_dispatch:          # Actions 탭에서 "Run workflow" 버튼으로 수동 실행
+    inputs:
+      capture_screenshots:
+        description: "실패 화면 캡처를 저장하고 업로드 (공개 저장소: 로그인한 GitHub 사용자 누구나 1일간 내려받을 수 있음)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write             # 수집 결과를 저장소에 커밋하기 위해 필요
@@ -34,6 +39,9 @@ jobs:
     timeout-minutes: 30
 
     steps:
+      - name: Record job start
+        run: echo "TRACKER_JOB_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -51,7 +59,15 @@ jobs:
       - name: Collect prices (headless)
         id: collect
         continue-on-error: true       # 실패해도 다음 단계(결과 기록/커밋)는 진행
-        run: python main.py
+        env:
+          # 수동 실행에서 화면 저장을 직접 켠 경우에만 "1". 예약 실행과 그 밖의 경우는 빈 값(글 기록만)
+          TRACKER_CAPTURE_SHOTS: ${{ (github.event_name == 'workflow_dispatch' && inputs.capture_screenshots == true) && '1' || '' }}
+        run: |
+          # 작업 시작 27분 30초가 지나면 수집을 끊어, 30분 제한에 걸려 커밋 단계까지 못 가는 일을 막습니다.
+          # 끊겨도 검색 하나가 끝날 때마다 저장했으므로 그때까지의 가격은 남습니다.
+          left=$(( TRACKER_JOB_STARTED_AT + 1650 - $(date +%s) ))
+          if [ "$left" -lt 60 ]; then left=60; fi
+          timeout --kill-after=20 "${left}s" python main.py
 
       - name: Show collection summary
         run: cat data/last_run.json || echo "last_run.json not found"
@@ -71,6 +87,17 @@ jobs:
             git pull --rebase origin ${{ github.ref_name }}
             git push
           fi
+
+      - name: Upload failure screenshots
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.capture_screenshots == true }}
+        continue-on-error: true       # 화면 업로드가 실패해도 수집 결과와 커밋에는 영향 없음
+        timeout-minutes: 2
+        uses: actions/upload-artifact@v7
+        with:
+          name: tracker-failure-shots-${{ github.run_id }}-${{ github.run_attempt }}
+          path: diag_shots/
+          retention-days: 1
+          if-no-files-found: ignore
 
       - name: Fail the run if collection failed
         if: steps.collect.outcome == 'failure'

@@ -48,6 +48,10 @@ PRICE_RE = re.compile(r"^₩\s*([\d,]+)")
 LIST_MIN_RE = re.compile(r"최저가\s*₩\s*([\d,]+)\s*부터")
 
 GRID_BUTTON_NAME = "날짜 표"
+
+FAIL_NO_BUTTON = "NO_GRID_BUTTON"      # 차단이 아닌데 '날짜 표' 버튼이 나오지 않음
+FAIL_EMPTY_GRID = "EMPTY_GRID"         # 날짜 표는 열렸는데 가격 칸이 하나도 없음
+
 # 선택 셀/목록 최저가가 어긋났을 때, 그리드가 갱신 중일 수 있으므로 이만큼 기다렸다가 1회 재확인합니다.
 SEMANTICS_RECHECK_DELAY_SEC = 2.0
 GRID_HALF_WINDOW = 3   # 그리드가 기준일 ±3일을 보여줌 (7열 x 7행)
@@ -61,6 +65,9 @@ class GoogleFlightsCollector(BaseCollector):
         self.currency = currency
         self.language = language
         self.page_load_delay = page_load_delay
+        # 아래 둘은 정기 Tracker(main.py)만 붙입니다. 비어 있으면(Probe, 동적 검색) 동작이 예전과 같습니다.
+        self.observer = None   # 위 두 실패를 기록하는 객체(tracker_diag.Recorder)
+        self.sink = None       # 검색 한 번이 끝날 때마다 새로 확인된 가격을 바로 저장하는 함수(중간 저장)
 
     # ------------------------------------------------------------------
     # 공개 메서드
@@ -95,6 +102,7 @@ class GoogleFlightsCollector(BaseCollector):
         collected_at = datetime.now(KST).replace(microsecond=0).isoformat()
         seen = {}           # (dep, ret) -> dict(price, tag, raw)  가격이 확인된 셀
         seen_no_price = {}  # (dep, ret) -> raw label  셀은 있는데 가격이 없는 경우
+        saved = set()       # 중간 저장(self.sink)으로 이미 넘긴 (dep, ret)
         verified_loads = 0
 
         with sync_playwright() as p:
@@ -109,6 +117,7 @@ class GoogleFlightsCollector(BaseCollector):
                         time.sleep(self.page_load_delay)  # 연속 요청 사이 대기 (사이트 부하 최소화)
                     url = self._build_url(origin, destination, anchor_dep, anchor_ret, query.nonstop)
                     log.debug("[%d/%d] Opening page: %s", i, len(anchors), url)
+                    load_started = time.time()
                     try:
                         page.goto(url, wait_until="domcontentloaded", timeout=60_000)
                     except PlaywrightTimeoutError:
@@ -127,6 +136,7 @@ class GoogleFlightsCollector(BaseCollector):
                         self._check_blocked(page, result)
                         if result.blocked:
                             break
+                        self._note_failure(page, FAIL_NO_BUTTON, (anchor_dep, anchor_ret), load_started)
                         continue
                     list_min_price = self._read_list_min_price(page)
                     log.debug("Result list min price: %s", list_min_price)
@@ -139,9 +149,15 @@ class GoogleFlightsCollector(BaseCollector):
                         dialog.wait_for(timeout=30_000)
                     except PlaywrightTimeoutError:
                         result.errors.append(f"Date grid dialog did not open for {anchor_dep}~{anchor_ret}")
+                        if self._check_blocked(page, result):
+                            break  # 표가 안 열린 이유가 CAPTCHA 면 다음 검색을 열지 않고 종료
                         continue
                     cells = self._wait_cells_stable(dialog, result, anchor=(anchor_dep, anchor_ret))
                     log.debug("Calendar loaded: %d cells", len(cells))
+                    if not any(info["price"] is not None for info in cells.values()):
+                        if self._check_blocked(page, result):
+                            break  # 빈 표가 CAPTCHA 때문이면 기록하지 않고 종료
+                        self._note_failure(page, FAIL_EMPTY_GRID, (anchor_dep, anchor_ret), load_started)
 
                     # 가격 의미 검증 (선택된 셀 가격 == 결과 목록 최저가 ?)
                     ok = self._validate_semantics(page, dialog, list_min_price,
@@ -163,6 +179,7 @@ class GoogleFlightsCollector(BaseCollector):
                                         key, prev["price"], info["price"])
                             continue
                         seen[key] = info
+                    self._save_progress(needed, seen, saved, collected_at, result)
                     deps = sorted({k[0] for k in cells})
                     rets = sorted({k[1] for k in cells})
                     log.debug("Grid window: dep %s..%s, ret %s..%s, new pairs=%d",
@@ -178,16 +195,7 @@ class GoogleFlightsCollector(BaseCollector):
             if info is None:
                 result.missing_pairs.append(key)
                 continue
-            result.records.append(PriceRecord(
-                departure_date=key[0].isoformat(),
-                return_date=key[1].isoformat(),
-                price=info["price"],
-                currency=self.currency,
-                source=self.name,
-                collected_at=collected_at,
-                price_type="round_trip_total",
-                source_tag=info["tag"],
-            ))
+            result.records.append(self._make_record(key, info, collected_at))
         result.semantics_verified = (result.page_loads > 0 and verified_loads == result.page_loads)
         result.price_semantics += f" [교차검증 {verified_loads}/{result.page_loads} 페이지 성공]"
         log.debug("Found price entries (all visible cells incl. outside target): %d", len(seen))
@@ -197,6 +205,50 @@ class GoogleFlightsCollector(BaseCollector):
     # ------------------------------------------------------------------
     # 내부 도우미
     # ------------------------------------------------------------------
+    def _make_record(self, key, info, collected_at):
+        return PriceRecord(
+            departure_date=key[0].isoformat(),
+            return_date=key[1].isoformat(),
+            price=info["price"],
+            currency=self.currency,
+            source=self.name,
+            collected_at=collected_at,
+            price_type="round_trip_total",
+            source_tag=info["tag"],
+        )
+
+    def _save_progress(self, needed, seen, saved, collected_at, result):
+        """검색 한 번이 끝날 때마다, 새로 확인된 필요한 조합을 self.sink 로 넘겨 바로 저장하게 합니다(중간 저장).
+
+        - sink 가 없으면 아무것도 하지 않습니다(Probe, 동적 검색).
+        - 검색 창(7x7)은 서로 겹치지 않아 한 조합은 한 번만 읽히므로, 넘긴 기록은 마지막에 만드는 records 와 같습니다.
+        - 저장이 실패해도 수집은 계속합니다. 못 넘긴 조합은 saved 에 넣지 않아 노선 끝에서 main 이 다시 저장합니다.
+        """
+        if self.sink is None:
+            return
+        fresh = [k for k in needed if k in seen and k not in saved]
+        if not fresh:
+            return
+        try:
+            self.sink([self._make_record(k, seen[k], collected_at) for k in fresh])
+        except Exception as e:      # noqa: BLE001 - 저장 문제로 수집을 멈추지 않음
+            msg = f"[ERROR] 중간 저장 실패 ({type(e).__name__}) - 수집은 계속하고 노선 끝에서 다시 저장을 시도합니다"
+            log.error(msg)
+            result.errors.append(msg)
+            return
+        saved.update(fresh)
+
+    def _note_failure(self, page, kind, anchor, load_started):
+        """실패한 검색을 기록 객체에 알립니다. 기록이 실패해도 수집은 계속합니다."""
+        if self.observer is None:
+            return
+        failure = {"type": kind, "anchor_dep": anchor[0].isoformat(), "anchor_ret": anchor[1].isoformat(),
+                   "seconds": round(time.time() - load_started, 1)}
+        try:
+            self.observer.on_failure(page, failure)
+        except Exception as e:      # noqa: BLE001 - 기록 때문에 수집이 멈추면 안 됨
+            log.warning("Failure record could not be written: %s", e)
+
     @staticmethod
     def _plan_anchors(needed):
         """필요한 조합을 7x7 창으로 모두 덮는 검색 기준일 목록을 만듭니다.

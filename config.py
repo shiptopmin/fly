@@ -98,6 +98,13 @@ SEMANTICS_LOG = "data/diagnostics/semantics_checks.csv"
 # 이상값으로 표시한 수집 실행 목록. 원본 CSV 는 그대로 두고 화면의 추천/최저가/가격 흐름에서만 뺍니다. (판정 엔진 입력은 그대로)
 OUTLIERS_FILE = "data/outliers.csv"
 
+# ---- 정기 Tracker 실패 화면 기록 (Probe / 동적 검색에는 적용하지 않음. 재시도 기능은 없음) ----
+TRACKER_FAILURE_CAPTURE = True        # 날짜 표 버튼 없음 / 빈 날짜 표 순간의 화면·제목·주소 기록. False 면 기록 안 함
+TRACKER_FAILURE_DIR = "data/diagnostics/tracker_failures"   # 글 기록 (저장소에 커밋)
+TRACKER_SHOT_DIR = "diag_shots"       # 화면 캡처 (수동 실행에서 화면 저장을 켠 때만. 커밋하지 않고 Actions 보관 1일)
+TRACKER_SHOTS_MAX = 8                 # 실행 한 번에 남기는 최대 장수
+TRACKER_SHOTS_PER_TYPE = 4            # 실패 유형 하나가 쓸 수 있는 최대 장수
+
 # --- Probe 수집 진단 기록 (A단계: 이미 확보된 오류 문구·로드 수·저장/누락 행 수·차단 여부·소요 시간을 별도 JSONL 에 기록) ---
 # 기본 꺼짐. 켜도 기존 CSV / Probe 요약 JSON / last_run.json / semantics_checks.csv 는 바꾸지 않고 아래 폴더에만 추가합니다.
 PROBE_TRACE_DIR = "data/diagnostics/probe_trace"
