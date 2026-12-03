@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-02",
-  "run_at": "2026-12-02T04:05:31+09:00",
+  "date": "2026-12-03",
+  "run_at": "2026-12-03T09:14:38+09:00",
   "env": "actions",
   "origin": "ICN",
   "anchor": {
@@ -11,7 +11,7 @@
     "pairs": 36
   },
   "page_loads": 8,
-  "elapsed_sec": 85,
+  "elapsed_sec": 93,
   "blocked": false,
   "probes": [
     {
@@ -20,14 +20,14 @@
       "records": 36,
       "saved": 36,
       "mismatches": 0,
-      "probe_days": 3,
-      "best_price": 316818,
-      "best_dep": "2027-01-12",
+      "probe_days": 4,
+      "best_price": 315500,
+      "best_dep": "2027-01-13",
       "best_ret": "2027-01-14",
-      "best_nights": 2,
+      "best_nights": 1,
       "source_tag": "최저가",
       "candidate_label": "HOLD",
-      "candidate_reason": "판정 보류 (이력 3일)"
+      "candidate_reason": "판정 보류 (이력 4일)"
     },
     {
       "code": "HND",
@@ -35,14 +35,14 @@
       "records": 36,
       "saved": 36,
       "mismatches": 0,
-      "probe_days": 4,
-      "best_price": 424258,
-      "best_dep": "2027-01-15",
-      "best_ret": "2027-01-18",
-      "best_nights": 3,
+      "probe_days": 5,
+      "best_price": 429791,
+      "best_dep": "2027-01-13",
+      "best_ret": "2027-01-15",
+      "best_nights": 2,
       "source_tag": "최저가",
       "candidate_label": "HOLD",
-      "candidate_reason": "판정 보류 (이력 4일)"
+      "candidate_reason": "판정 보류 (이력 5일)"
     },
     {
       "code": "KIX",
@@ -50,14 +50,14 @@
       "records": 36,
       "saved": 36,
       "mismatches": 0,
-      "probe_days": 3,
-      "best_price": 319900,
-      "best_dep": "2027-01-09",
+      "probe_days": 4,
+      "best_price": 313912,
+      "best_dep": "2027-01-13",
       "best_ret": "2027-01-14",
-      "best_nights": 5,
+      "best_nights": 1,
       "source_tag": "최저가",
       "candidate_label": "HOLD",
-      "candidate_reason": "판정 보류 (이력 3일)"
+      "candidate_reason": "판정 보류 (이력 4일)"
     },
     {
       "code": "NRT",
@@ -65,36 +65,21 @@
       "records": 36,
       "saved": 36,
       "mismatches": 0,
-      "probe_days": 3,
-      "best_price": 354248,
-      "best_dep": "2027-01-12",
-      "best_ret": "2027-01-13",
+      "probe_days": 4,
+      "best_price": 353987,
+      "best_dep": "2027-01-13",
+      "best_ret": "2027-01-14",
       "best_nights": 1,
       "source_tag": "최저가",
       "candidate_label": "HOLD",
-      "candidate_reason": "판정 보류 (이력 3일)"
+      "candidate_reason": "판정 보류 (이력 4일)"
     },
     {
       "code": "CTS",
       "label": "삿포로(CTS)",
-      "records": 36,
-      "saved": 36,
-      "mismatches": 0,
-      "probe_days": 3,
-      "best_price": 488707,
-      "best_dep": "2027-01-12",
-      "best_ret": "2027-01-13",
-      "best_nights": 1,
-      "source_tag": "최저가",
-      "candidate_label": "HOLD",
-      "candidate_reason": "판정 보류 (이력 3일)"
-    },
-    {
-      "code": "NGO",
-      "label": "나고야(NGO)",
       "records": 0,
       "saved": 0,
-      "mismatches": 1,
+      "mismatches": 0,
       "probe_days": null,
       "best_price": null,
       "best_dep": null,
@@ -105,19 +90,34 @@
       "candidate_reason": null
     },
     {
+      "code": "NGO",
+      "label": "나고야(NGO)",
+      "records": 36,
+      "saved": 36,
+      "mismatches": 0,
+      "probe_days": 4,
+      "best_price": 331700,
+      "best_dep": "2027-01-13",
+      "best_ret": "2027-01-14",
+      "best_nights": 1,
+      "source_tag": "최저가",
+      "candidate_label": "HOLD",
+      "candidate_reason": "판정 보류 (이력 4일)"
+    },
+    {
       "code": "OKA",
       "label": "오키나와(OKA)",
       "records": 36,
       "saved": 36,
       "mismatches": 0,
-      "probe_days": 4,
-      "best_price": 370504,
+      "probe_days": 5,
+      "best_price": 376357,
       "best_dep": "2027-01-12",
-      "best_ret": "2027-01-13",
-      "best_nights": 1,
+      "best_ret": "2027-01-14",
+      "best_nights": 2,
       "source_tag": "최저가",
       "candidate_label": "HOLD",
-      "candidate_reason": "판정 보류 (이력 4일)"
+      "candidate_reason": "판정 보류 (이력 5일)"
     },
     {
       "code": "KOJ",
@@ -125,14 +125,14 @@
       "records": 36,
       "saved": 36,
       "mismatches": 0,
-      "probe_days": 5,
-      "best_price": 337600,
+      "probe_days": 6,
+      "best_price": 366600,
       "best_dep": "2027-01-13",
-      "best_ret": "2027-01-14",
-      "best_nights": 1,
+      "best_ret": "2027-01-18",
+      "best_nights": 5,
       "source_tag": "최저가",
       "candidate_label": "HOLD",
-      "candidate_reason": "판정 보류 (이력 5일)"
+      "candidate_reason": "판정 보류 (이력 6일)"
     }
   ],
   "candidates": [],
