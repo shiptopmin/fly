@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-12",
+  "run_at": "2026-12-12T02:56:18+09:00",
+  "env": "actions",
+  "origin": "ICN",
+  "anchor": {
+    "dep": "2027-01-12",
+    "ret": "2027-01-15",
+    "nights": 3,
+    "months_ahead": 1,
+    "pairs": 36
+  },
+  "page_loads": 4,
+  "elapsed_sec": 53,
+  "blocked": true,
+  "probes": [
+    {
+      "code": "FUK",
+      "label": "후쿠오카(FUK)",
+      "records": 36,
+      "saved": 36,
+      "mismatches": 0,
+      "probe_days": 6,
+      "best_price": 339500,
+      "best_dep": "2027-01-13",
+      "best_ret": "2027-01-14",
+      "best_nights": 1,
+      "source_tag": "최저가",
+      "candidate_label": "HOLD",
+      "candidate_reason": "판정 보류 (이력 6일)"
+    },
+    {
+      "code": "HND",
+      "label": "도쿄(HND)",
+      "records": 0,
+      "saved": 0,
+      "mismatches": 0,
+      "probe_days": null,
+      "best_price": null,
+      "best_dep": null,
+      "best_ret": null,
+      "best_nights": null,
+      "source_tag": "",
+      "candidate_label": null,
+      "candidate_reason": null
+    },
+    {
+      "code": "KIX",
+      "label": "오사카(KIX)",
+      "records": 36,
+      "saved": 36,
+      "mismatches": 0,
+      "probe_days": 7,
+      "best_price": 308797,
+      "best_dep": "2027-01-12",
+      "best_ret": "2027-01-14",
+      "best_nights": 2,
+      "source_tag": "최저가",
+      "candidate_label": "WATCH",
+      "candidate_reason": "약한 신호 (평소보다 5.3% 낮음)"
+    },
+    {
+      "code": "NRT",
+      "label": "도쿄(NRT)",
+      "records": 0,
+      "saved": 0,
+      "mismatches": 0,
+      "probe_days": null,
+      "best_price": null,
+      "best_dep": null,
+      "best_ret": null,
+      "best_nights": null,
+      "source_tag": "",
+      "candidate_label": null,
+      "candidate_reason": null
+    }
+  ],
+  "candidates": [
+    "KIX"
+  ],
+  "confirmations": [],
+  "tracker_comparison": {}
+}

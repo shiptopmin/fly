@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-11",
-  "run_at": "2026-12-11T01:42:51+09:00",
+  "date": "2026-12-12",
+  "run_at": "2026-12-12T02:56:18+09:00",
   "env": "actions",
   "origin": "ICN",
   "anchor": {
@@ -10,9 +10,9 @@
     "months_ahead": 1,
     "pairs": 36
   },
-  "page_loads": 14,
-  "elapsed_sec": 119,
-  "blocked": false,
+  "page_loads": 4,
+  "elapsed_sec": 53,
+  "blocked": true,
   "probes": [
     {
       "code": "FUK",
@@ -20,29 +20,29 @@
       "records": 36,
       "saved": 36,
       "mismatches": 0,
-      "probe_days": 5,
-      "best_price": 339200,
+      "probe_days": 6,
+      "best_price": 339500,
       "best_dep": "2027-01-13",
       "best_ret": "2027-01-14",
       "best_nights": 1,
       "source_tag": "최저가",
       "candidate_label": "HOLD",
-      "candidate_reason": "판정 보류 (이력 5일)"
+      "candidate_reason": "판정 보류 (이력 6일)"
     },
     {
       "code": "HND",
       "label": "도쿄(HND)",
-      "records": 36,
-      "saved": 36,
+      "records": 0,
+      "saved": 0,
       "mismatches": 0,
-      "probe_days": 7,
-      "best_price": 422927,
-      "best_dep": "2027-01-14",
-      "best_ret": "2027-01-17",
-      "best_nights": 3,
-      "source_tag": "최저가",
-      "candidate_label": "NORMAL",
-      "candidate_reason": "평소 수준"
+      "probe_days": null,
+      "best_price": null,
+      "best_dep": null,
+      "best_ret": null,
+      "best_nights": null,
+      "source_tag": "",
+      "candidate_label": null,
+      "candidate_reason": null
     },
     {
       "code": "KIX",
@@ -50,112 +50,34 @@
       "records": 36,
       "saved": 36,
       "mismatches": 0,
-      "probe_days": 6,
-      "best_price": 338300,
+      "probe_days": 7,
+      "best_price": 308797,
       "best_dep": "2027-01-12",
-      "best_ret": "2027-01-13",
-      "best_nights": 1,
+      "best_ret": "2027-01-14",
+      "best_nights": 2,
       "source_tag": "최저가",
-      "candidate_label": "HOLD",
-      "candidate_reason": "판정 보류 (이력 6일)"
+      "candidate_label": "WATCH",
+      "candidate_reason": "약한 신호 (평소보다 5.3% 낮음)"
     },
     {
       "code": "NRT",
       "label": "도쿄(NRT)",
-      "records": 36,
-      "saved": 36,
+      "records": 0,
+      "saved": 0,
       "mismatches": 0,
-      "probe_days": 7,
-      "best_price": 334300,
-      "best_dep": "2027-01-13",
-      "best_ret": "2027-01-14",
-      "best_nights": 1,
-      "source_tag": "최저가",
-      "candidate_label": "NORMAL",
-      "candidate_reason": "평소 수준"
-    },
-    {
-      "code": "CTS",
-      "label": "삿포로(CTS)",
-      "records": 36,
-      "saved": 36,
-      "mismatches": 0,
-      "probe_days": 5,
-      "best_price": 490460,
-      "best_dep": "2027-01-09",
-      "best_ret": "2027-01-14",
-      "best_nights": 5,
-      "source_tag": "최저가",
-      "candidate_label": "HOLD",
-      "candidate_reason": "판정 보류 (이력 5일)"
-    },
-    {
-      "code": "NGO",
-      "label": "나고야(NGO)",
-      "records": 36,
-      "saved": 36,
-      "mismatches": 0,
-      "probe_days": 5,
-      "best_price": 345800,
-      "best_dep": "2027-01-13",
-      "best_ret": "2027-01-14",
-      "best_nights": 1,
-      "source_tag": "최저가",
-      "candidate_label": "HOLD",
-      "candidate_reason": "판정 보류 (이력 5일)"
-    },
-    {
-      "code": "OKA",
-      "label": "오키나와(OKA)",
-      "records": 36,
-      "saved": 36,
-      "mismatches": 0,
-      "probe_days": 7,
-      "best_price": 400289,
-      "best_dep": "2027-01-11",
-      "best_ret": "2027-01-13",
-      "best_nights": 2,
-      "source_tag": "최저가",
-      "candidate_label": "NORMAL",
-      "candidate_reason": "평소 수준"
-    },
-    {
-      "code": "KOJ",
-      "label": "가고시마(KOJ)",
-      "records": 36,
-      "saved": 36,
-      "mismatches": 0,
-      "probe_days": 8,
-      "best_price": 432500,
-      "best_dep": "2027-01-12",
-      "best_ret": "2027-01-13",
-      "best_nights": 1,
-      "source_tag": "최저가",
-      "candidate_label": "WATCH",
-      "candidate_reason": "약한 신호 (같은 일정 전일 대비 10.3% 하락)"
+      "probe_days": null,
+      "best_price": null,
+      "best_dep": null,
+      "best_ret": null,
+      "best_nights": null,
+      "source_tag": "",
+      "candidate_label": null,
+      "candidate_reason": null
     }
   ],
   "candidates": [
-    "KOJ"
+    "KIX"
   ],
-  "confirmations": [
-    {
-      "code": "KOJ",
-      "label": "가고시마(KOJ)",
-      "price": 417500,
-      "dep": "2027-01-04",
-      "ret": "2027-01-05",
-      "nights": 1,
-      "final_label": "NORMAL",
-      "final_reason": "평소 수준 · 다른 날짜 기준 비교",
-      "final_reasons": [
-        "판정 시점 2026-12-11 01:43: 이 시각 이전 관측 3,368건과 비교 (현재 관측은 비교 대상에서 제외)",
-        "비교 기준: 1월 출발 1박 모든 일정 (이력 8일치, 등급 OK, 관측 출처 probe 2124건, confirm 1064건, preroll 180건)",
-        "⚠ 비교 대상은 검색한 날짜(1/04→1/05)가 아니라 같은 숙박일수의 다른 날짜 기록입니다. 여행 날짜가 다르므로 참고치로 보세요",
-        "③ 최근 30일 일별 최저 평균 374,838원(1월 출발 1박 모든 일정)보다 11.4% 높음",
-        "① 수집 이후 관측 최저 316,800원 대비 +100,700원 (2026-11-27 preroll 기준, 1/13→1/14)"
-      ]
-    }
-  ],
+  "confirmations": [],
   "tracker_comparison": {}
 }
