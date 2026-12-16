@@ -1,0 +1,145 @@
+# ============================================================
+# cjj_check.yml - 청주(CJJ)→오사카(KIX) 수집 가능성 점검 (수동 1회용)
+# ------------------------------------------------------------
+# 목적: GitHub Actions 의 익명(로그인 없는) 환경에서 Google Flights 날짜 표가
+#       열리고 가격이 읽히는지 "한 번" 확인합니다. 정기 수집이 아닙니다.
+#
+# 안전 장치
+#   - 수동 실행(workflow_dispatch)만 가능. 예약(schedule)/push 트리거 없음.
+#   - 조건 고정: CJJ→KIX, 기준일 2027-01-12~01-15, ±3일(36개 조합), 페이지 로드 1회.
+#   - contents: read + persist-credentials: false  → 저장소에 쓸 수 없음.
+#   - 파일 저장 장치(sink/observer)를 붙이지 않음 → CSV/JSON 어떤 파일도 만들지 않음.
+#   - 커밋/푸시/아티팩트 업로드/화면 캡처 없음. 로그인·인증정보·비밀값 사용 없음.
+#   - 동시성 그룹 cjj-check (tracker, probe 와 별개). 이 실행이 실패해도 다른 워크플로에 영향 없음.
+#   - 로그에는 아래 항목만 남김: 조합 수, 가격 확인 수, 최저/중앙/최고 가격,
+#     차단 여부, 오류 유형(고정 분류명), 의미 검증 결과, 소요 시간.
+# ============================================================
+name: CJJ-KIX Check (manual, once)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cjj-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Check CJJ to KIX once (no files written)
+        run: |
+          timeout --kill-after=10 300 python - <<'PY'
+          import logging
+          import os
+          import statistics
+          import time
+          from datetime import date, timedelta
+
+          # 수집기의 내부 로그에는 주소 등이 섞일 수 있어 모두 끄고, 아래 요약만 출력합니다.
+          logging.disable(logging.CRITICAL)
+
+          def report(text):
+              print(text)
+              summary = os.environ.get("GITHUB_STEP_SUMMARY")
+              if summary:
+                  with open(summary, "a", encoding="utf-8") as f:
+                      f.write(text + "\n")
+
+          # 오류 문구를 고정된 분류명으로만 바꿔 기록합니다 (원문은 출력하지 않음).
+          KINDS = [
+              ("CAPTCHA", "captcha_or_block"),
+              ("button not found", "grid_button_not_found"),
+              ("did not open", "grid_dialog_not_opened"),
+              ("did not stabilize", "grid_not_stabilized"),
+              ("Timeout", "page_timeout"),
+          ]
+
+          def kind_of(text):
+              for needle, name in KINDS:
+                  if needle in str(text):
+                      return name
+              return "other"
+
+          # 예상하지 못한 예외가 나도 예외 '종류 이름'만 남기고 종료 코드 1로 끝냅니다.
+          # 예외 상세 문구와 traceback 에는 검색 주소 등이 들어갈 수 있어 출력하지 않습니다.
+          try:
+              import config
+              from collectors.google_flights import GoogleFlightsCollector
+              from search_conditions import SearchQuery
+
+              ORIGIN, DEST = "CJJ", "KIX"
+              DEP, RET = date(2027, 1, 12), date(2027, 1, 15)
+              HALF = timedelta(days=3)
+
+              query = SearchQuery(origin=ORIGIN, destination=DEST,
+                                  depart_from=DEP - HALF, depart_to=DEP + HALF,
+                                  min_nights=1, max_nights=7,
+                                  return_from=RET - HALF, return_to=RET + HALF)
+              needed = len(query.needed_pairs())
+
+              collector = GoogleFlightsCollector(currency=config.CURRENCY, language=config.LANGUAGE,
+                                                 page_load_delay=config.PAGE_LOAD_DELAY_SEC)
+              # 저장 장치를 붙이지 않습니다 (collector.sink / collector.observer 는 None 그대로).
+              assert collector.sink is None and collector.observer is None
+
+              started = time.time()
+              res = collector.collect_query(query, headless=True)
+              elapsed = time.time() - started
+
+              prices = [r.price for r in res.records]
+              kinds = sorted({kind_of(e) for e in res.errors})
+              checks = list(getattr(res, "semantics_checks", []) or [])
+              ok_checks = sum(1 for c in checks if c.get("ok"))
+              if res.blocked or res.page_loads == 0:
+                  grid_button = "확인하지 못함 (차단 또는 페이지 미열림)"
+              elif "grid_button_not_found" in kinds:
+                  grid_button = "아니오"
+              else:
+                  grid_button = "예"
+
+              lines = [
+                  "### CJJ→KIX 점검 결과 (기준일 2027-01-12~01-15, 로드 1회)",
+                  f"- 검색 조합 수: {needed}",
+                  f"- 날짜 표 버튼 확인: {grid_button}",
+                  f"- 가격이 확인된 일정 수: {len(prices)}",
+                  f"- 가격 없음 또는 누락 일정 수: {len(res.missing_pairs)}",
+              ]
+              if prices:
+                  lines.append(f"- 최저/중앙/최고 가격(원): {min(prices):,} / {int(statistics.median(prices)):,} / {max(prices):,}")
+              else:
+                  lines.append("- 최저/중앙/최고 가격(원): 없음")
+              lines += [
+                  f"- 페이지 로드: {res.page_loads}회",
+                  f"- 차단(CAPTCHA) 여부: {'예' if res.blocked else '아니오'}",
+                  f"- 오류 유형: {', '.join(kinds) if kinds else '없음'}",
+                  f"- 의미 검증: {'통과' if res.semantics_verified else '미통과'} (검사 {len(checks)}건 중 일치 {ok_checks}건)",
+                  f"- 소요 시간: {elapsed:.0f}초",
+              ]
+              report("\n".join(lines))
+          except Exception as exc:
+              report("### CJJ→KIX 점검 결과\n- 수집 중 예외 발생: " + type(exc).__name__
+                     + " (상세 문구와 traceback 은 기록하지 않음)")
+              raise SystemExit(1)
+          PY
