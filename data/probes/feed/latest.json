@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-16",
-  "run_at": "2026-12-16T22:22:43+09:00",
+  "date": "2026-12-17",
+  "run_at": "2026-12-17T17:17:21+09:00",
   "env": "actions",
   "origin": "ICN",
   "anchor": {
@@ -11,7 +11,7 @@
     "pairs": 36
   },
   "page_loads": 1,
-  "elapsed_sec": 0,
+  "elapsed_sec": 1,
   "blocked": true,
   "probes": [
     {
