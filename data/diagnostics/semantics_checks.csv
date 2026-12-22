@@ -2963,3 +2963,5 @@
 2026-12-16T20:43:21+09:00,actions,tracker,ICN,KIX,2026-12-26,2026-12-27,True,,2026-12-26,2026-12-27,505800,505800,0,0.0,,1,False,False
 2026-12-16T20:43:21+09:00,actions,tracker,ICN,KIX,2026-12-26,2027-01-03,False,no_selected_cell,,,,393700,,,,0,True,False
 2026-12-16T20:43:21+09:00,actions,tracker,ICN,KIX,2027-01-02,2027-01-03,False,no_selected_cell,,,,478700,,,,0,True,False
+2026-12-22T15:38:42+09:00,actions,tracker,ICN,KIX,2026-12-25,2026-12-26,True,,2026-12-25,2026-12-26,469813,469813,0,0.0,,1,False,False
+2026-12-22T15:39:57+09:00,actions,tracker,ICN,FUK,2026-12-25,2026-12-26,False,no_selected_cell,,,,721804,,,,0,True,False
