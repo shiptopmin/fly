@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-23",
-  "run_at": "2026-12-23T17:37:53+09:00",
+  "date": "2026-12-24",
+  "run_at": "2026-12-24T17:38:13+09:00",
   "env": "actions",
   "origin": "ICN",
   "anchor": {
@@ -10,8 +10,8 @@
     "months_ahead": 1,
     "pairs": 36
   },
-  "page_loads": 2,
-  "elapsed_sec": 33,
+  "page_loads": 3,
+  "elapsed_sec": 67,
   "blocked": true,
   "probes": [
     {
@@ -32,6 +32,21 @@
     {
       "code": "HND",
       "label": "도쿄(HND)",
+      "records": 0,
+      "saved": 0,
+      "mismatches": 0,
+      "probe_days": null,
+      "best_price": null,
+      "best_dep": null,
+      "best_ret": null,
+      "best_nights": null,
+      "source_tag": "",
+      "candidate_label": null,
+      "candidate_reason": null
+    },
+    {
+      "code": "KIX",
+      "label": "오사카(KIX)",
       "records": 0,
       "saved": 0,
       "mismatches": 0,
