@@ -2993,3 +2993,8 @@
 2026-12-25T14:58:51+09:00,actions,tracker,ICN,FUK,2027-01-25,2027-02-02,False,no_selected_cell,,,,365700,,,,0,True,False
 2026-12-25T14:58:51+09:00,actions,tracker,ICN,FUK,2027-02-01,2027-02-02,True,,2027-02-01,2027-02-02,391100,391100,0,0.0,,1,False,False
 2026-12-26T14:50:57+09:00,actions,tracker,ICN,FUK,2027-01-04,2027-01-12,False,no_selected_cell,,,,395700,,,,0,True,False
+2026-12-26T17:29:01+09:00,actions,probe,ICN,HND,2027-01-12,2027-01-15,False,no_selected_cell,,,,582988,,,,0,True,False
+2026-12-26T17:29:01+09:00,actions,probe,ICN,CTS,2027-01-12,2027-01-15,True,,2027-01-12,2027-01-15,409400,409400,0,0.0,저가,1,False,False
+2026-12-26T17:29:01+09:00,actions,preroll,ICN,NRT,2027-02-09,2027-02-12,False,no_selected_cell,,,,350443,,,,0,True,False
+2026-12-26T17:29:01+09:00,actions,preroll,ICN,NGO,2027-02-09,2027-02-12,True,,2027-02-09,2027-02-12,322200,322200,0,0.0,최저가,1,False,False
+2026-12-26T17:29:01+09:00,actions,preroll,ICN,OKA,2027-02-09,2027-02-12,True,,2027-02-09,2027-02-12,386326,386326,0,0.0,저가,1,False,False

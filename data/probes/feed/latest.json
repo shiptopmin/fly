@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-25",
-  "run_at": "2026-12-25T17:51:02+09:00",
+  "date": "2026-12-26",
+  "run_at": "2026-12-26T17:29:01+09:00",
   "env": "actions",
   "origin": "ICN",
   "anchor": {
@@ -10,9 +10,9 @@
     "months_ahead": 1,
     "pairs": 36
   },
-  "page_loads": 5,
-  "elapsed_sec": 134,
-  "blocked": true,
+  "page_loads": 8,
+  "elapsed_sec": 231,
+  "blocked": false,
   "probes": [
     {
       "code": "FUK",
@@ -34,7 +34,7 @@
       "label": "도쿄(HND)",
       "records": 0,
       "saved": 0,
-      "mismatches": 0,
+      "mismatches": 1,
       "probe_days": null,
       "best_price": null,
       "best_dep": null,
@@ -77,6 +77,51 @@
     {
       "code": "CTS",
       "label": "삿포로(CTS)",
+      "records": 36,
+      "saved": 36,
+      "mismatches": 0,
+      "probe_days": 6,
+      "best_price": 405400,
+      "best_dep": "2027-01-12",
+      "best_ret": "2027-01-13",
+      "best_nights": 1,
+      "source_tag": "최저가",
+      "candidate_label": "HOLD",
+      "candidate_reason": "판정 보류 (이력 6일)"
+    },
+    {
+      "code": "NGO",
+      "label": "나고야(NGO)",
+      "records": 0,
+      "saved": 0,
+      "mismatches": 0,
+      "probe_days": null,
+      "best_price": null,
+      "best_dep": null,
+      "best_ret": null,
+      "best_nights": null,
+      "source_tag": "",
+      "candidate_label": null,
+      "candidate_reason": null
+    },
+    {
+      "code": "OKA",
+      "label": "오키나와(OKA)",
+      "records": 0,
+      "saved": 0,
+      "mismatches": 0,
+      "probe_days": null,
+      "best_price": null,
+      "best_dep": null,
+      "best_ret": null,
+      "best_nights": null,
+      "source_tag": "",
+      "candidate_label": null,
+      "candidate_reason": null
+    },
+    {
+      "code": "KOJ",
+      "label": "가고시마(KOJ)",
       "records": 0,
       "saved": 0,
       "mismatches": 0,
@@ -95,6 +140,123 @@
   "tracker_comparison": {},
   "preroll": {
     "active": true,
-    "skipped": "본 측정에서 차단이 감지되어 사전 측정을 하지 않음"
+    "anchor": {
+      "dep": "2027-02-09",
+      "ret": "2027-02-12",
+      "pairs": 36,
+      "months_ahead": 2
+    },
+    "page_loads": 8,
+    "blocked": true,
+    "destinations": [
+      {
+        "code": "FUK",
+        "status": "incomplete",
+        "records": 0,
+        "saved": 0,
+        "mismatches": 0,
+        "errors": 1,
+        "problems": [
+          "저장된 행 없음",
+          "수집 오류 1건: '날짜 표' button not found for 2027-02-09~2027-02-12",
+          "가격 의미 교차검증 미완료"
+        ],
+        "nights_counts": ""
+      },
+      {
+        "code": "HND",
+        "status": "incomplete",
+        "records": 0,
+        "saved": 0,
+        "mismatches": 0,
+        "errors": 1,
+        "problems": [
+          "저장된 행 없음",
+          "수집 오류 1건: '날짜 표' button not found for 2027-02-09~2027-02-12",
+          "가격 의미 교차검증 미완료"
+        ],
+        "nights_counts": ""
+      },
+      {
+        "code": "KIX",
+        "status": "incomplete",
+        "records": 0,
+        "saved": 0,
+        "mismatches": 0,
+        "errors": 1,
+        "problems": [
+          "저장된 행 없음",
+          "수집 오류 1건: '날짜 표' button not found for 2027-02-09~2027-02-12",
+          "가격 의미 교차검증 미완료"
+        ],
+        "nights_counts": ""
+      },
+      {
+        "code": "NRT",
+        "status": "incomplete",
+        "records": 0,
+        "saved": 0,
+        "mismatches": 1,
+        "errors": 2,
+        "problems": [
+          "저장된 행 없음",
+          "수집 오류 2건: Grid cells did not stabilize within 15s (anchor=2027-02-09~2027-02-12); using last read (가격이 갱신되는 중이었을 수 있음)",
+          "가격 의미 검증 불일치 1건",
+          "가격 의미 교차검증 미완료"
+        ],
+        "nights_counts": ""
+      },
+      {
+        "code": "CTS",
+        "status": "incomplete",
+        "records": 0,
+        "saved": 0,
+        "mismatches": 0,
+        "errors": 1,
+        "problems": [
+          "저장된 행 없음",
+          "수집 오류 1건: '날짜 표' button not found for 2027-02-09~2027-02-12",
+          "가격 의미 교차검증 미완료"
+        ],
+        "nights_counts": ""
+      },
+      {
+        "code": "NGO",
+        "status": "complete",
+        "records": 36,
+        "saved": 36,
+        "mismatches": 0,
+        "errors": 0,
+        "problems": [],
+        "nights_counts": "1:5|2:6|3:7|4:6|5:5|6:4|7:3"
+      },
+      {
+        "code": "OKA",
+        "status": "complete",
+        "records": 36,
+        "saved": 36,
+        "mismatches": 0,
+        "errors": 0,
+        "problems": [],
+        "nights_counts": "1:5|2:6|3:7|4:6|5:5|6:4|7:3"
+      },
+      {
+        "code": "KOJ",
+        "status": "incomplete",
+        "records": 0,
+        "saved": 0,
+        "mismatches": 0,
+        "errors": 1,
+        "problems": [
+          "저장된 행 없음",
+          "차단/CAPTCHA 감지",
+          "수집 오류 1건: [ERROR] CAPTCHA detected",
+          "가격 의미 교차검증 미완료"
+        ],
+        "nights_counts": ""
+      }
+    ],
+    "elapsed_sec": 178,
+    "all_complete": false
   }
 }
