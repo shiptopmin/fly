@@ -1,0 +1,36 @@
+{
+  "date": "2027-01-02",
+  "run_at": "2027-01-02T17:59:40+09:00",
+  "env": "actions",
+  "origin": "ICN",
+  "anchor": {
+    "dep": "2027-02-09",
+    "ret": "2027-02-12",
+    "nights": 3,
+    "months_ahead": 1,
+    "pairs": 36
+  },
+  "page_loads": 1,
+  "elapsed_sec": 1,
+  "blocked": true,
+  "probes": [
+    {
+      "code": "FUK",
+      "label": "후쿠오카(FUK)",
+      "records": 0,
+      "saved": 0,
+      "mismatches": 0,
+      "probe_days": null,
+      "best_price": null,
+      "best_dep": null,
+      "best_ret": null,
+      "best_nights": null,
+      "source_tag": "",
+      "candidate_label": null,
+      "candidate_reason": null
+    }
+  ],
+  "candidates": [],
+  "confirmations": [],
+  "tracker_comparison": {}
+}
